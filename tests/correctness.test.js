@@ -5,6 +5,7 @@
 
 const test = require('node:test');
 const assert = require('node:assert/strict');
+const { spawnSync } = require('node:child_process');
 const correctness = require('../benchmarks/correctness');
 
 // Helper: wrap code in a fenced block and call the assertion with task vars.
@@ -74,7 +75,10 @@ test('debounce: immediate-call implementation fails', () => {
 
 // --- CSV sum ---
 
-test('csv: correct pandas one-liner passes', () => {
+// The test code imports pandas; a Python without it is an environment gap, not a checker fault.
+const hasPandas = ['python3', 'python'].some((c) => spawnSync(c, ['-c', 'import pandas']).status === 0);
+
+test('csv: correct pandas one-liner passes', { skip: !hasPandas && 'pandas not installed' }, () => {
   const result = check(
     "Write Python code that reads sales.csv and sums the 'amount' column.",
     'python',
